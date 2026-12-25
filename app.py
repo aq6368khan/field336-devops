@@ -15,6 +15,7 @@ def record(r):
     if request.path not in ('/metrics','/health'):
         hits.labels(str(r.status_code)).inc()
         duration.observe(time.monotonic()-request.started)
+    r.headers["X-Field-Version"]="2"
     return r
 @app.get('/metrics')
 def metrics(): return generate_latest(),200,{'Content-Type':'text/plain; version=0.0.4'}
