@@ -25,7 +25,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(shop_http_total{job=\"store\"}[30s]))",
+          "expr": "sum(rate(shop_http_total{job=\"store\"}[2m]))",
           "legendFormat": "Store requests/s"
         }
       ]
@@ -47,7 +47,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1000*sum(rate(shop_latency_seconds_sum{job=\"store\"}[30s]))/sum(rate(shop_latency_seconds_count{job=\"store\"}[30s]))",
+          "expr": "1000*sum(rate(shop_latency_seconds_sum{job=\"store\"}[2m]))/sum(rate(shop_latency_seconds_count{job=\"store\"}[2m]))",
           "legendFormat": "Mean latency (ms)"
         }
       ]
@@ -91,7 +91,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(process_cpu_seconds_total{job=~\"store|catalog|orders\"}[30s])",
+          "expr": "rate(process_cpu_seconds_total{job=~\"store|catalog|orders\"}[2m])",
           "legendFormat": "{{job}}"
         }
       ]

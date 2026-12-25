@@ -77,15 +77,17 @@ pipeline {
         set +x
         kubectl -n field336 get secret field-db >/dev/null 2>&1 || kubectl -n field336 create secret generic field-db --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 20)"
         set -x
-        sed "s/:v1$/:$VERSION/" kubernetes.yaml | kubectl -n field336 apply -f -
+        sed "s/:v1/:$VERSION/g" kubernetes.yaml > rendered.yaml
+        test "$(grep -c "field336-.*:$VERSION" rendered.yaml)" -eq 3
+        kubectl -n field336 apply -f rendered.yaml
         for s in db orders catalog store; do kubectl -n field336 rollout status deploy/$s --timeout=180s; done
-        curl -fsS "http://$(minikube ip):30800/" | grep 'Field notebook'
+        curl --retry 8 --retry-all-errors --retry-max-time 60 -fsS "http://$(minikube ip):30800/" | grep 'Field notebook'
       ''' }
     }
     stage('Monitor') {
       steps { sh 'bash observe.sh' }
     }
-    stage('Review') { steps { sleep time: 10, unit: 'MINUTES' } }
+    stage('Review') { steps { sleep time: 5, unit: 'MINUTES' } }
   }
   post {
     always {
