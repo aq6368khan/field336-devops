@@ -15,7 +15,7 @@ def record(r):
     if request.path not in ('/metrics','/health'):
         hits.labels(str(r.status_code)).inc()
         duration.observe(time.monotonic()-request.started)
-    r.headers["X-Field-Version"]="3"
+    r.headers["X-Field-Version"]="4"
     return r
 @app.get('/metrics')
 def metrics(): return generate_latest(),200,{'Content-Type':'text/plain; version=0.0.4'}
@@ -50,7 +50,13 @@ elif role=='orders':
                 db=None
         try:
             if db is None:
-                db=pg8000.connect(host='db',user='postgres',password=os.environ['POSTGRES_PASSWORD'],timeout=5)
+                for attempt in range(5):
+                    try:
+                        db=pg8000.connect(host='db',user='postgres',password=os.environ['POSTGRES_PASSWORD'],timeout=1)
+                        break
+                    except (pg8000.InterfaceError, pg8000.DatabaseError, OSError):
+                        if attempt==4: raise
+                        time.sleep(0.2*(attempt+1))
                 db.cursor().execute('CREATE TABLE IF NOT EXISTS orders(id serial primary key, amount int)')
                 db.commit()
                 local.db=db
