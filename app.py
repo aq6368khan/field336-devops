@@ -1,4 +1,5 @@
-import os, time
+import os, time, threading
+local=threading.local()
 from flask import Flask, request, jsonify, redirect
 import requests, pg8000
 from prometheus_client import Counter, Histogram, generate_latest
@@ -37,17 +38,24 @@ elif role=='orders':
             q=request.json.get('qty')
             if not quantity(q): return {'error':'Invalid quantity'},400
             amount=total(q,fetch('catalog','/product')['price'])
-        db=pg8000.connect(host='db',user='postgres',password=os.environ['POSTGRES_PASSWORD'])
+        db=getattr(local,'db',None)
         try:
+            if db is None:
+                db=pg8000.connect(host='db',user='postgres',password=os.environ['POSTGRES_PASSWORD'],timeout=5)
+                db.cursor().execute('CREATE TABLE IF NOT EXISTS orders(id serial primary key, amount int)')
+                db.commit()
+                local.db=db
             c=db.cursor()
-            c.execute('CREATE TABLE IF NOT EXISTS orders(id serial primary key, amount int)')
             if request.method=='POST':
                 c.execute('INSERT INTO orders(amount) VALUES (%s)',(amount,))
             c.execute('SELECT count(*),coalesce(sum(amount),0) FROM orders')
             n,s=c.fetchone()
             db.commit()
             return dict(count=n,sales=s)
-        finally: db.close()
+        except Exception:
+            local.db=None
+            if db: db.close()
+            raise
 else:
     @app.route('/',methods=['GET','POST'])
     def index():

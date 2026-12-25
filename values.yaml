@@ -1,0 +1,13 @@
+prometheus:
+  prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: store
+        static_configs: [{targets: ['store.field336.svc:8000']}]
+      - job_name: catalog
+        static_configs: [{targets: ['catalog.field336.svc:8000']}]
+      - job_name: orders
+        static_configs: [{targets: ['orders.field336.svc:8000']}]
+grafana:
+  sidecar:
+    datasources:
+      uid: field
