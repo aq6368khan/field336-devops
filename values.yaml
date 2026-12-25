@@ -11,3 +11,8 @@ grafana:
   sidecar:
     datasources:
       uid: field
+
+alertmanager:
+  enabled: false
+defaultRules:
+  create: false
