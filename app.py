@@ -15,7 +15,7 @@ def record(r):
     if request.path not in ('/metrics','/health'):
         hits.labels(str(r.status_code)).inc()
         duration.observe(time.monotonic()-request.started)
-    r.headers["X-Field-Version"]="2"
+    r.headers["X-Field-Version"]="3"
     return r
 @app.get('/metrics')
 def metrics(): return generate_latest(),200,{'Content-Type':'text/plain; version=0.0.4'}
@@ -40,6 +40,14 @@ elif role=='orders':
             if not quantity(q): return {'error':'Invalid quantity'},400
             amount=total(q,fetch('catalog','/product')['price'])
         db=getattr(local,'db',None)
+        if db is not None:
+            try:
+                db.cursor().execute('SELECT 1')
+            except (pg8000.InterfaceError, pg8000.DatabaseError, OSError):
+                local.db=None
+                try: db.close()
+                except Exception: pass
+                db=None
         try:
             if db is None:
                 db=pg8000.connect(host='db',user='postgres',password=os.environ['POSTGRES_PASSWORD'],timeout=5)
