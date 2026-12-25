@@ -1,0 +1,19 @@
+name: field336
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - data:/var/lib/postgresql/data
+  orders:
+    build: {context: ., dockerfile: Dockerfile.orders}
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  catalog:
+    build: {context: ., dockerfile: Dockerfile.catalog}
+  store:
+    build: {context: ., dockerfile: Dockerfile.store}
+    ports: ["127.0.0.1:18336:8000"]
+volumes:
+  data: {}

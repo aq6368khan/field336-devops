@@ -1,0 +1,10 @@
+*.log
+*.png
+*.xml
+*.csv
+*.txt
+!requirements.txt
+__pycache__/
+.pytest_cache/
+.env
+.venv/

@@ -1,0 +1,17 @@
+name: field336
+services:
+  prom:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:19090:9090"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:12.1.1
+    ports: ["127.0.0.1:13000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?required}
+    volumes:
+      - ./source.yml:/etc/grafana/provisioning/datasources/source.yml:ro
+      - ./provider.yml:/etc/grafana/provisioning/dashboards/provider.yml:ro
+      - ./dashboard.json:/var/lib/grafana/dashboards/dashboard.json:ro

@@ -1,0 +1,5 @@
+flask==3.1.2
+requests==2.32.5
+pg8000==1.31.5
+prometheus-client==0.23.1
+gunicorn==23.0.0
